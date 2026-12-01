@@ -1,14 +1,17 @@
 # =============================================================================
-# 哪吒网络安全 TUI —— 多阶段 Docker 构建
+# 哪吒网络安全（nezha）—— 多阶段 Docker 构建
 #
 # 阶段 1 (builder): 使用 Rust 官方镜像编译 release 二进制
 # 阶段 2 (runtime): 使用最小化 Debian 镜像，仅包含运行时依赖
 #
 # 构建命令:
-#   docker build -t nezha-cyber:latest .
+#   docker build -t nezha:latest .
 #
 # 运行命令:
-#   docker run -it -e DEEPSEEK_TOKEN=sk-xxx nezha-cyber:latest
+#   # 交互式 TUI（需要 TTY）
+#   docker run -it -e DEEPSEEK_TOKEN=sk-xxx -v "$PWD:/work" -w /work nezha:latest
+#   # 无头模式
+#   docker run --rm -e DEEPSEEK_TOKEN=sk-xxx -v "$PWD:/work" -w /work nezha:latest -p "列目录"
 # =============================================================================
 
 # ---- 阶段 1: 编译构建 ----
@@ -40,13 +43,13 @@ RUN apt-get update \
 RUN groupadd --system --gid 1000 nezha \
     && useradd --system --uid 1000 --gid nezha --create-home --shell /sbin/nologin nezha
 
-COPY --from=builder /app/target/release/nezha_cyber /usr/local/bin/nezha_cyber
+COPY --from=builder /app/target/release/nezha /usr/local/bin/nezha
 
-RUN chown nezha:nezha /usr/local/bin/nezha_cyber
+RUN chown nezha:nezha /usr/local/bin/nezha
 
 USER nezha
 WORKDIR /home/nezha
 
 ENV DEEPSEEK_TOKEN=""
 
-ENTRYPOINT ["nezha_cyber"]
+ENTRYPOINT ["nezha"]

@@ -177,7 +177,7 @@ pub struct Usage {
 }
 
 /// DeepSeek API 定价（CNY per 1M tokens）
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct Pricing {
     pub prompt_price_per_m: f64,
     pub completion_price_per_m: f64,
@@ -268,6 +268,7 @@ pub struct Choice {
 #[derive(Debug, Clone, Deserialize)]
 pub struct ChoiceMessage {
     pub role: String,
+    #[serde(default)]
     pub content: String,
     #[serde(default)]
     pub tool_calls: Option<Vec<ToolCall>>,

@@ -1,6 +1,6 @@
-//! API 模块 —— DeepSeek Chat Completions 接口封装。
-//!
-//! 提供流式对话、工具调用、Token 用量统计等功能。
+//! API 层：数据类型与 DeepSeek / OpenAI 兼容客户端。
 
-pub mod deepseek;
+pub mod client;
 pub mod types;
+
+pub use client::{ApiClient, ApiConfig, StreamEvent, DEFAULT_MAX_TOKENS, DEFAULT_TEMPERATURE};

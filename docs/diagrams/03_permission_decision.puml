@@ -1,0 +1,57 @@
+@startuml 03_permission_decision
+title 权限判定
+
+start
+:收到工具调用 (name, input);
+:匹配 deny 规则;
+
+if (命中 deny?) then (是)
+  :拒绝;
+  stop
+endif
+
+:匹配 ask 规则;
+if (命中 ask?) then (是)
+  if (交互模式?) then (是)
+    :弹出确认弹窗;
+    if (用户允许?) then (是)
+      :执行;
+    else (否)
+      :返回拒绝;
+    endif
+  else (否)
+    :跳过并告知模型;
+  endif
+  stop
+endif
+
+:匹配 allow 规则;
+if (命中 allow?) then (是)
+  :执行;
+  stop
+endif
+
+:按权限模式决定;
+if (模式?) then (plan)
+  if (只读工具?) then (是)
+    :执行;
+  else (否)
+    :拒绝;
+  endif
+elseif (acceptEdits)
+  if (只读 / 编辑 / 交互?) then (是)
+    :执行;
+  else (否)
+    :询问;
+  endif
+elseif (bypassPermissions)
+  :执行;
+else (default)
+  if (只读 / 交互?) then (是)
+    :执行;
+  else (否)
+    :询问;
+  endif
+endif
+stop
+@enduml

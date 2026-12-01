@@ -1,0 +1,7 @@
+[toolchain]
+# 与 Termux 仓库的 rust 版本保持一致（当前 1.100.1，channel stable 会自动跟随）。
+# 固定组件可以避免编辑器（rust-analyzer）在 cargo 编译期间临时安装 rust-src，
+# 从而出现 “rustup rolling back changes / proc-macro2 编译失败”。
+channel = "stable"
+profile = "minimal"
+components = ["rustfmt", "clippy", "rust-src"]

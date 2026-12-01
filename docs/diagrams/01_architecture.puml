@@ -1,0 +1,61 @@
+@startuml 01_architecture
+title Nezha 0.2 模块架构
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName "Helvetica"
+
+package "入口" {
+  [main.rs\nCLI 分发 / TUI 事件循环] as main
+  [cli.rs\n参数解析] as cli
+  [headless.rs\n-p 无头模式] as headless
+}
+
+package "界面 ui/" {
+  [app.rs\n状态 / 按键 / 命令] as app
+  [render.rs\n布局 / 弹窗] as render
+  [transcript.rs\n⏺ / ⎿ 转录] as transcript
+  [input.rs\n行编辑 / 光标] as input
+  [markdown.rs / diff.rs] as md
+  [theme.rs\n8 套主题] as theme
+}
+
+package "引擎 query/" {
+  [engine.rs\n工具往返 / 权限 / 子智能体] as engine
+  [prompt.rs\n系统提示词] as prompt
+}
+
+package "能力层" {
+  [tools/\nRead Write Edit Bash\nGlob Grep LS WebFetch\nTodoWrite Task] as tools
+  [permissions/\nallow · ask · deny] as perms
+  [hooks/\n9 类事件] as hooks
+  [api/\nSSE 客户端] as api
+}
+
+package "状态与配置" {
+  [session/\nJSONL transcript] as session
+  [config/\nsettings + NEZHA.md] as config
+  [commands/\n内置 + *.md] as commands
+  [agents/\n内置 + *.md] as agents
+}
+
+main --> cli
+main --> app
+main --> headless
+app --> engine : run_turn
+app --> render
+render --> transcript
+render --> input
+transcript --> md
+app --> theme
+engine --> tools
+engine --> perms
+engine --> hooks
+engine --> api
+engine --> session
+app --> config
+app --> commands
+app --> agents
+headless --> engine
+headless --> config
+@enduml

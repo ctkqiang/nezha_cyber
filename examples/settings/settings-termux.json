@@ -1,0 +1,22 @@
+{
+  "model": "deepseek-v4-pro",
+  "theme": "claude",
+  "guardrails": false,
+  "maxTurns": 40,
+  "permissions": {
+    "defaultMode": "default",
+    "allow": [
+      "Read",
+      "Glob",
+      "Grep",
+      "LS",
+      "TodoWrite",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(nmap -sT:*)",
+      "Bash(curl -sI:*)",
+      "Bash(pkg list-installed:*)"
+    ],
+    "additionalDirectories": ["/sdcard/Download", "/sdcard/Documents"]
+  }
+}

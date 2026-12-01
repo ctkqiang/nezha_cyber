@@ -7,7 +7,7 @@ on:
 
 env:
   CARGO_TERM_COLOR: always
-  BINARY_NAME: nezha_cyber
+  BINARY_NAME: nezha
 
 jobs:
   build:
@@ -31,6 +31,9 @@ jobs:
           - os: windows-latest
             target: x86_64-pc-windows-msvc
             suffix: windows-amd64
+          - os: ubuntu-latest
+            target: aarch64-linux-android
+            suffix: android-arm64
 
     steps:
       - uses: actions/checkout@v4
@@ -46,6 +49,23 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y gcc-aarch64-linux-gnu
+
+      - name: 配置 Android NDK (Termux)
+        if: matrix.target == 'aarch64-linux-android'
+        run: |
+          NDK="${ANDROID_NDK_LATEST_HOME:-${ANDROID_NDK_HOME:-${ANDROID_NDK_ROOT:-}}}"
+          if [ -z "$NDK" ] || [ ! -d "$NDK" ]; then
+            echo "未找到 Android NDK" >&2
+            ls -la "${ANDROID_HOME:-/usr/local/lib/android/sdk}/ndk" || true
+            exit 1
+          fi
+          TC="$NDK/toolchains/llvm/prebuilt/linux-x86_64"
+          {
+            echo "CC_aarch64_linux_android=$TC/bin/aarch64-linux-android24-clang"
+            echo "AR_aarch64_linux_android=$TC/bin/llvm-ar"
+            echo "CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$TC/bin/aarch64-linux-android24-clang"
+            echo "CARGO_TARGET_AARCH64_LINUX_ANDROID_AR=$TC/bin/llvm-ar"
+          } >> "$GITHUB_ENV"
 
       - name: 构建 Release 二进制
         run: cargo build --release --target ${{ matrix.target }}
@@ -104,15 +124,15 @@ jobs:
           echo "" >> release_notes.md
           echo '```bash' >> release_notes.md
           echo "# cargo install (全平台)" >> release_notes.md
-          echo "cargo install nezha_cyber" >> release_notes.md
+          echo "cargo install --git https://github.com/ctkqiang/nezha_cyber.git" >> release_notes.md
           echo "" >> release_notes.md
           echo "# macOS" >> release_notes.md
-          echo "brew install nezha_cyber   # 规划中" >> release_notes.md
           echo "" >> release_notes.md
           echo "# 下载预编译二进制" >> release_notes.md
-          echo "# Linux: tar -xzf nezha_cyber-linux-amd64.tar.gz" >> release_notes.md
-          echo "# macOS: tar -xzf nezha_cyber-macos-arm64.tar.gz" >> release_notes.md
-          echo "# Windows: 解压 nezha_cyber-windows-amd64.zip" >> release_notes.md
+          echo "# Linux: tar -xzf nezha-linux-amd64.tar.gz" >> release_notes.md
+          echo "# macOS: tar -xzf nezha-macos-arm64.tar.gz" >> release_notes.md
+          echo "# Windows: 解压 nezha-windows-amd64.zip" >> release_notes.md
+          echo "# Termux (Android aarch64): tar -xzf nezha-android-arm64.tar.gz" >> release_notes.md
           echo '```' >> release_notes.md
           echo "" >> release_notes.md
           echo "## 校验" >> release_notes.md
@@ -129,7 +149,7 @@ jobs:
           echo "" >> release_notes.md
           echo '```bash' >> release_notes.md
           echo "export DEEPSEEK_TOKEN=sk-xxx" >> release_notes.md
-          echo "nezha_cyber" >> release_notes.md
+          echo "nezha" >> release_notes.md
           echo '```' >> release_notes.md
 
       - name: 创建 GitHub Release

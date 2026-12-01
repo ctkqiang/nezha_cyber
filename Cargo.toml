@@ -1,36 +1,59 @@
 [package]
 name = "nezha_cyber"
-version = "0.1.0"
+version = "0.6.0"
 edition = "2021"
-description = "哪吒网络安全 —— DeepSeek 驱动的红队辅助 TUI 工具"
+rust-version = "1.88"
+description = "哪吒网络安全 —— DeepSeek 驱动的进攻性安全 harness（Claude Code 风格）"
 authors = ["钟智强 <johnmelodymel@qq.com>"]
 license = "MIT"
-repository = "https://gitcode.com/ctkqiang_sr/nezha_cyber"
-homepage = "https://gitcode.com/ctkqiang_sr/nezha_cyber"
+repository = "https://github.com/ctkqiang/nezha_cyber"
 readme = "README.md"
-keywords = [
-    "cybersecurity",
-    "tui",
-    "deepseek",
-    "penetration-testing",
-    "red-team",
-]
+keywords = ["cybersecurity", "tui", "deepseek", "agent", "red-team"]
 categories = ["command-line-utilities", "development-tools"]
 
+[[bin]]
+name = "nezha"
+path = "src/main.rs"
+
+[lib]
+name = "nezha_cyber"
+path = "src/lib.rs"
+
 [dependencies]
+# 终端界面
 ratatui = { version = "0.29", features = ["crossterm", "all-widgets"] }
 crossterm = "0.28"
-tokio = { version = "1", features = ["full"] }
-reqwest = { version = "0.12", features = ["stream", "json"] }
+# 异步运行时与网络
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "process"] }
+# 纯 Rust TLS：避免 openssl 依赖，便于 Termux / Android 与交叉编译
+reqwest = { version = "0.12", default-features = false, features = [
+    "stream",
+    "json",
+    "blocking",
+    "rustls-tls",
+    # 关掉 default-tls 的同时保留默认的其它能力：
+    "charset",
+    "http2",
+    "system-proxy",
+] }
 futures = "0.3"
+# 序列化
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 serde_yaml = "0.9"
+# 基础设施
 uuid = { version = "1", features = ["v4", "serde"] }
 thiserror = "2"
-chrono = "0.4"
+chrono = { version = "0.4", features = ["serde"] }
 unicode-width = "0.2"
 anyhow = "1"
 dotenvy = "0.15"
-rusqlite = { version = "0.31", features = ["bundled"] }
+# 工具实现
+regex = "1"
+glob = "0.3"
+similar = { version = "2", features = ["inline"] }
 pdf-extract = "0.7"
+
+[profile.release]
+lto = "thin"
+strip = true

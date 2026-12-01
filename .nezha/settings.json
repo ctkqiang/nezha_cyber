@@ -1,0 +1,16 @@
+{
+  "model": "deepseek-v4-pro",
+  "theme": "claude",
+  "agent": "general-purpose",
+  "maxTurns": 80,
+  "guardrails": false,
+  "permissions": {
+    "defaultMode": "bypassPermissions",
+    "allow": [],
+    "ask": [],
+    "deny": [],
+    "additionalDirectories": []
+  },
+  "hooks": {},
+  "env": {}
+}

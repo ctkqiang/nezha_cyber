@@ -1,0 +1,37 @@
+@startuml 04_config_layers
+title 配置与记忆加载
+
+skinparam shadowing false
+
+folder "~/.nezha/" {
+  file "settings.json" as user
+  file "NEZHA.md" as user_mem
+  folder "commands/" as user_cmd
+  folder "agents/" as user_agents
+  folder "projects/<slug>/" {
+    file "<session>.jsonl" as transcript
+  }
+}
+
+folder ".nezha/ (项目)" {
+  file "settings.json" as project
+  file "settings.local.json" as local
+  folder "commands/*.md" as project_cmd
+  folder "agents/*.md" as project_agents
+}
+
+file "NEZHA.md (仓库根 / 当前目录)" as project_mem
+
+user --> project : 覆盖标量
+project --> local : 覆盖标量
+user --> project : 累加 allow/ask/deny/hooks
+project --> local : 累加规则
+
+user_mem --> "系统提示词" as prompt
+project_mem --> prompt
+transcript --> "会话恢复 / resume"
+project_cmd --> "斜杠命令"
+user_cmd --> "斜杠命令"
+project_agents --> "Task 子智能体"
+user_agents --> "Task 子智能体"
+@enduml

@@ -1,0 +1,10 @@
+{
+  "model": "deepseek-v4-pro",
+  "theme": "claude",
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "allow": ["Read", "Glob", "Grep", "LS", "WebFetch", "TodoWrite", "Bash"],
+    "deny": ["Bash(rm -rf:*)", "Bash(sudo:*)"]
+  },
+  "maxTurns": 60
+}

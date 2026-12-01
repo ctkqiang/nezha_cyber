@@ -1,0 +1,44 @@
+@startuml 02_turn_sequence
+title 一次 turn：模型 → 工具 → 模型
+
+actor 用户
+participant "ui::App" as App
+participant "query::Engine" as Engine
+participant "api::Client" as API
+participant "permissions" as Perm
+participant "hooks" as Hooks
+participant "tools::Registry" as Tools
+database "transcript.jsonl" as Disk
+
+用户 -> App : Enter 提交
+App -> Disk : 追加 user 消息
+App -> Engine : run_turn(TurnRequest)
+
+loop 没有工具调用为止
+  Engine -> API : POST /chat/completions (stream)
+  API --> Engine : TextDelta
+  Engine --> App : EngineEvent::TextDelta
+  API --> Engine : ToolCalls
+  Engine -> Disk : 追加 assistant 消息
+
+  loop 每个工具调用
+    Engine -> Hooks : PreToolUse
+    alt 钩子退出码 2
+      Hooks --> Engine : blocked
+      Engine -> Disk : tool 结果（被拦截）
+    else 需要确认
+      Engine --> App : PermissionNeeded
+      App --> Engine : Allow / Deny
+      Engine -> Perm : 记录 allow 规则（可选）
+    end
+    Engine -> Tools : execute(input, ctx)
+    Tools --> Engine : ToolOutput
+    Engine -> Hooks : PostToolUse
+    Engine -> Disk : 追加 tool 结果
+    Engine --> App : ToolFinished
+  end
+end
+
+Engine --> App : TurnFinished
+App -> App : 保存会话 / Stop 钩子
+@enduml

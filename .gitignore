@@ -1,8 +1,19 @@
+# 构建产物
 /target
-.trae
+
+# 本地配置与密钥
 .env
-deploy.sh
-.nezha_memory.db
-.nezha_memory.db-shm
-.nezha_memory.db-wal
+.env.*
+!.env.example
+.nezha/settings.local.json
+NEZHA.local.md
+
+# 运行时生成
+/reports
 /exports
+*.local.json
+
+# 系统与编辑器
+.DS_Store
+.trae
+deploy.sh

@@ -1,5 +1,5 @@
 # =============================================================================
-# 哪吒网络安全 TUI —— Docker Compose 开发配置
+# 哪吒网络安全（nezha）—— Docker Compose 开发配置
 #
 # 使用方法:
 #   1. 创建 .env 文件: echo "DEEPSEEK_TOKEN=sk-xxx" > .env
@@ -12,14 +12,14 @@
 # =============================================================================
 
 services:
-  nezha-cyber:
+  nezha:
     build:
       context: .
       dockerfile: Dockerfile
       tags:
-        - "nezha-cyber:latest"
-    image: nezha-cyber:latest
-    container_name: nezha-cyber
+        - "nezha:latest"
+    image: nezha:latest
+    container_name: nezha
     environment:
       - DEEPSEEK_TOKEN=${DEEPSEEK_TOKEN:-}
     env_file:

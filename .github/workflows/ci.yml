@@ -25,12 +25,53 @@ jobs:
       - name: Release 构建检查
         run: cargo build --release
 
+  android:
+    name: Android / Termux (aarch64)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - uses: Swatinem/rust-cache@v2
+
+      - name: 配置 Android NDK
+        run: |
+          NDK="${ANDROID_NDK_LATEST_HOME:-${ANDROID_NDK_HOME:-${ANDROID_NDK_ROOT:-}}}"
+          if [ -z "$NDK" ] || [ ! -d "$NDK" ]; then
+            echo "未找到 Android NDK，列出可用目录：" >&2
+            ls -la "${ANDROID_HOME:-/usr/local/lib/android/sdk}/ndk" || true
+            exit 1
+          fi
+          echo "使用 NDK: $NDK"
+          TC="$NDK/toolchains/llvm/prebuilt/linux-x86_64"
+          {
+            echo "CC_aarch64_linux_android=$TC/bin/aarch64-linux-android24-clang"
+            echo "AR_aarch64_linux_android=$TC/bin/llvm-ar"
+            echo "CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$TC/bin/aarch64-linux-android24-clang"
+            echo "CARGO_TARGET_AARCH64_LINUX_ANDROID_AR=$TC/bin/llvm-ar"
+          } >> "$GITHUB_ENV"
+
+      - name: 编译 Termux 目标
+        run: cargo build --release --target aarch64-linux-android
+
+      - name: 检查产物
+        run: |
+          file target/aarch64-linux-android/release/nezha
+          ls -lh target/aarch64-linux-android/release/nezha
+
   lint:
     name: Lint
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
+      - name: 格式检查
+        run: cargo fmt --all -- --check
+      - name: Clippy (严格模式)
+        run: cargo clippy --all-targets -- -D warnings
       - name: 编译检查 (严格模式)
         run: RUSTFLAGS="-D warnings" cargo build

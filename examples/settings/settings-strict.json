@@ -1,0 +1,12 @@
+{
+  "model": "deepseek-v4-pro",
+  "theme": "claude",
+  "guardrails": true,
+  "permissions": {
+    "defaultMode": "plan",
+    "allow": ["Read", "Glob", "Grep", "LS"],
+    "deny": ["WebFetch", "Write", "Edit", "Bash", "Task"],
+    "disableBypassPermissionsMode": "disable"
+  },
+  "maxTurns": 20
+}

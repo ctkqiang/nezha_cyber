@@ -1,326 +1,252 @@
-//! 主题系统 —— 定义终端颜色方案。
-//!
-//! 支持多种内置主题，可通过斜杠命令 /theme 动态切换。
-//! 包含 11 种精心设计的配色方案，涵盖暗色与亮色。
+//! 界面主题 —— 默认配色对齐 Claude Code（暖橙强调色 + 终端底色）。
 
 use ratatui::style::Color;
 
-/// 颜色主题定义
-#[derive(Debug, Clone)]
+/// 一套界面配色。
+#[derive(Debug, Clone, PartialEq)]
 pub struct Theme {
-    pub name: String,
+    pub name: &'static str,
+    /// 背景（`Reset` 表示沿用终端底色）。
     pub bg: Color,
     pub fg: Color,
+    /// 次要信息（路径、参数）。
+    pub dim: Color,
+    /// 更弱的信息（提示、分隔线）。
+    pub faint: Color,
+    /// 强调色（`⏺`、标题、当前选项）。
     pub accent: Color,
+    /// 强调色的暗版。
     pub accent_dim: Color,
-    pub sidebar_bg: Color,
-    pub sidebar_fg: Color,
-    pub input_bg: Color,
-    pub input_border: Color,
-    pub user_msg_color: Color,
-    pub assistant_msg_color: Color,
-    pub error_color: Color,
-    pub success_color: Color,
-    pub warning_color: Color,
-    pub tab_active_bg: Color,
-    pub tab_inactive_bg: Color,
-    pub border_color: Color,
+    /// 用户输入文本。
+    pub user: Color,
+    /// 工具名。
+    pub tool: Color,
+    pub success: Color,
+    pub warning: Color,
+    pub error: Color,
+    pub border: Color,
+    /// 行内代码与代码块。
+    pub code: Color,
+    pub diff_add: Color,
+    pub diff_del: Color,
+    pub diff_hunk: Color,
+    /// 弹窗选中项底色。
+    pub selection_bg: Color,
 }
 
-/// 默认暗色主题 —— "cyber-dark"
-/// 深蓝黑底 + 青色强调，赛博朋克风格
-pub const THEME_CYBER_DARK: Theme = Theme {
-    name: String::new(),
-    bg: Color::Rgb(18, 18, 24),
-    fg: Color::Rgb(220, 220, 230),
-    accent: Color::Rgb(0, 212, 255),
-    accent_dim: Color::Rgb(0, 150, 180),
-    sidebar_bg: Color::Rgb(14, 14, 20),
-    sidebar_fg: Color::Rgb(180, 180, 200),
-    input_bg: Color::Rgb(22, 22, 30),
-    input_border: Color::Rgb(60, 60, 80),
-    user_msg_color: Color::Rgb(100, 200, 255),
-    assistant_msg_color: Color::Rgb(200, 220, 240),
-    error_color: Color::Rgb(255, 80, 80),
-    success_color: Color::Rgb(80, 255, 120),
-    warning_color: Color::Rgb(255, 200, 60),
-    tab_active_bg: Color::Rgb(30, 30, 42),
-    tab_inactive_bg: Color::Rgb(18, 18, 28),
-    border_color: Color::Rgb(50, 50, 70),
+impl Theme {
+    /// 弹窗边框颜色。
+    pub fn dialog_border(&self) -> Color {
+        self.accent
+    }
+}
+
+/// Claude 默认暗色主题。
+pub const CLAUDE_DARK: Theme = Theme {
+    name: "claude",
+    bg: Color::Reset,
+    fg: Color::Rgb(0xE6, 0xE6, 0xE6),
+    dim: Color::Rgb(0xA8, 0xA8, 0xA8),
+    faint: Color::Rgb(0x6E, 0x6E, 0x6E),
+    accent: Color::Rgb(0xD9, 0x77, 0x57),
+    accent_dim: Color::Rgb(0xA8, 0x5A, 0x42),
+    user: Color::Rgb(0xF2, 0xF2, 0xF2),
+    tool: Color::Rgb(0xD9, 0x77, 0x57),
+    success: Color::Rgb(0x7F, 0xC8, 0x7F),
+    warning: Color::Rgb(0xE5, 0xC0, 0x7B),
+    error: Color::Rgb(0xE0, 0x6C, 0x75),
+    border: Color::Rgb(0x58, 0x58, 0x58),
+    code: Color::Rgb(0x98, 0xC3, 0x79),
+    diff_add: Color::Rgb(0x7F, 0xC8, 0x7F),
+    diff_del: Color::Rgb(0xE0, 0x6C, 0x75),
+    diff_hunk: Color::Rgb(0x56, 0xB6, 0xC2),
+    selection_bg: Color::Rgb(0x3A, 0x3A, 0x3A),
 };
 
-/// 亮色主题 —— "daylight"
-/// 浅灰白底 + 蓝色强调，适合白天使用
-pub const THEME_DAYLIGHT: Theme = Theme {
-    name: String::new(),
-    bg: Color::Rgb(245, 245, 250),
-    fg: Color::Rgb(30, 30, 40),
-    accent: Color::Rgb(0, 120, 210),
-    accent_dim: Color::Rgb(0, 90, 160),
-    sidebar_bg: Color::Rgb(235, 235, 245),
-    sidebar_fg: Color::Rgb(60, 60, 80),
-    input_bg: Color::Rgb(240, 240, 248),
-    input_border: Color::Rgb(180, 180, 200),
-    user_msg_color: Color::Rgb(0, 100, 200),
-    assistant_msg_color: Color::Rgb(40, 40, 60),
-    error_color: Color::Rgb(200, 30, 30),
-    success_color: Color::Rgb(20, 160, 60),
-    warning_color: Color::Rgb(200, 150, 20),
-    tab_active_bg: Color::Rgb(225, 225, 240),
-    tab_inactive_bg: Color::Rgb(245, 245, 250),
-    border_color: Color::Rgb(200, 200, 215),
+/// Claude 亮色主题。
+pub const CLAUDE_LIGHT: Theme = Theme {
+    name: "claude-light",
+    bg: Color::Reset,
+    fg: Color::Rgb(0x1F, 0x1F, 0x1F),
+    dim: Color::Rgb(0x5C, 0x5C, 0x5C),
+    faint: Color::Rgb(0x8A, 0x8A, 0x8A),
+    accent: Color::Rgb(0xC1, 0x5F, 0x3C),
+    accent_dim: Color::Rgb(0x9A, 0x4A, 0x2E),
+    user: Color::Rgb(0x10, 0x10, 0x10),
+    tool: Color::Rgb(0xC1, 0x5F, 0x3C),
+    success: Color::Rgb(0x2E, 0x7D, 0x32),
+    warning: Color::Rgb(0x8A, 0x6D, 0x00),
+    error: Color::Rgb(0xB3, 0x26, 0x1E),
+    border: Color::Rgb(0xB0, 0xB0, 0xB0),
+    code: Color::Rgb(0x2E, 0x7D, 0x32),
+    diff_add: Color::Rgb(0x2E, 0x7D, 0x32),
+    diff_del: Color::Rgb(0xB3, 0x26, 0x1E),
+    diff_hunk: Color::Rgb(0x00, 0x6D, 0x8F),
+    selection_bg: Color::Rgb(0xE0, 0xE0, 0xE0),
 };
 
-/// Dracula 主题 —— "dracula"
-/// 经典紫色调暗色主题，Zeno Rocha 设计
-pub const THEME_DRACULA: Theme = Theme {
-    name: String::new(),
-    bg: Color::Rgb(40, 42, 54),
-    fg: Color::Rgb(248, 248, 242),
-    accent: Color::Rgb(189, 147, 249),
-    accent_dim: Color::Rgb(139, 92, 246),
-    sidebar_bg: Color::Rgb(30, 32, 44),
-    sidebar_fg: Color::Rgb(208, 208, 202),
-    input_bg: Color::Rgb(54, 56, 70),
-    input_border: Color::Rgb(76, 78, 100),
-    user_msg_color: Color::Rgb(139, 233, 253),
-    assistant_msg_color: Color::Rgb(248, 248, 242),
-    error_color: Color::Rgb(255, 85, 85),
-    success_color: Color::Rgb(80, 250, 123),
-    warning_color: Color::Rgb(255, 184, 108),
-    tab_active_bg: Color::Rgb(54, 56, 70),
-    tab_inactive_bg: Color::Rgb(40, 42, 54),
-    border_color: Color::Rgb(76, 78, 100),
+/// 赛博暗色（原项目风格）。
+pub const CYBER_DARK: Theme = Theme {
+    name: "cyber",
+    bg: Color::Reset,
+    fg: Color::Rgb(0xDC, 0xDC, 0xE6),
+    dim: Color::Rgb(0x8C, 0x8C, 0xA6),
+    faint: Color::Rgb(0x5A, 0x5A, 0x70),
+    accent: Color::Rgb(0x00, 0xD4, 0xFF),
+    accent_dim: Color::Rgb(0x00, 0x96, 0xB4),
+    user: Color::Rgb(0x9C, 0xD8, 0xF5),
+    tool: Color::Rgb(0x00, 0xD4, 0xFF),
+    success: Color::Rgb(0x50, 0xFF, 0x78),
+    warning: Color::Rgb(0xFF, 0xC8, 0x3C),
+    error: Color::Rgb(0xFF, 0x50, 0x50),
+    border: Color::Rgb(0x3C, 0x3C, 0x50),
+    code: Color::Rgb(0x7C, 0xE3, 0xB0),
+    diff_add: Color::Rgb(0x50, 0xFF, 0x78),
+    diff_del: Color::Rgb(0xFF, 0x50, 0x50),
+    diff_hunk: Color::Rgb(0x00, 0xD4, 0xFF),
+    selection_bg: Color::Rgb(0x1E, 0x1E, 0x2A),
 };
 
-/// Gruvbox 主题 —— "gruvbox"
-/// 复古暖色调暗色主题，morhetz 设计
-pub const THEME_GRUVBOX: Theme = Theme {
-    name: String::new(),
-    bg: Color::Rgb(40, 40, 40),
-    fg: Color::Rgb(235, 219, 178),
-    accent: Color::Rgb(184, 187, 38),
-    accent_dim: Color::Rgb(142, 144, 26),
-    sidebar_bg: Color::Rgb(30, 30, 30),
-    sidebar_fg: Color::Rgb(189, 174, 147),
-    input_bg: Color::Rgb(50, 50, 50),
-    input_border: Color::Rgb(80, 80, 80),
-    user_msg_color: Color::Rgb(131, 165, 152),
-    assistant_msg_color: Color::Rgb(235, 219, 178),
-    error_color: Color::Rgb(251, 73, 52),
-    success_color: Color::Rgb(142, 192, 124),
-    warning_color: Color::Rgb(250, 189, 47),
-    tab_active_bg: Color::Rgb(60, 60, 60),
-    tab_inactive_bg: Color::Rgb(40, 40, 40),
-    border_color: Color::Rgb(80, 80, 80),
+/// Tokyo Night。
+pub const TOKYO_NIGHT: Theme = Theme {
+    name: "tokyo-night",
+    bg: Color::Reset,
+    fg: Color::Rgb(0xC0, 0xCA, 0xF5),
+    dim: Color::Rgb(0x7A, 0x88, 0xB8),
+    faint: Color::Rgb(0x56, 0x5F, 0x89),
+    accent: Color::Rgb(0x7A, 0xA2, 0xF7),
+    accent_dim: Color::Rgb(0x54, 0x7C, 0xC7),
+    user: Color::Rgb(0xC0, 0xCA, 0xF5),
+    tool: Color::Rgb(0x7A, 0xA2, 0xF7),
+    success: Color::Rgb(0x9E, 0xCE, 0x6A),
+    warning: Color::Rgb(0xE0, 0xAF, 0x68),
+    error: Color::Rgb(0xF7, 0x76, 0x8E),
+    border: Color::Rgb(0x41, 0x48, 0x68),
+    code: Color::Rgb(0x9E, 0xCE, 0x6A),
+    diff_add: Color::Rgb(0x9E, 0xCE, 0x6A),
+    diff_del: Color::Rgb(0xF7, 0x76, 0x8E),
+    diff_hunk: Color::Rgb(0x7D, 0xCF, 0xFF),
+    selection_bg: Color::Rgb(0x29, 0x2E, 0x42),
 };
 
-/// Solarized Dark 主题 —— "solarized-dark"
-/// Ethan Schoonover 科学配色暗色主题
-pub const THEME_SOLARIZED_DARK: Theme = Theme {
-    name: String::new(),
-    bg: Color::Rgb(0, 43, 54),
-    fg: Color::Rgb(131, 148, 150),
-    accent: Color::Rgb(181, 137, 0),
-    accent_dim: Color::Rgb(143, 107, 0),
-    sidebar_bg: Color::Rgb(7, 54, 66),
-    sidebar_fg: Color::Rgb(101, 123, 131),
-    input_bg: Color::Rgb(22, 55, 66),
-    input_border: Color::Rgb(42, 65, 73),
-    user_msg_color: Color::Rgb(38, 139, 210),
-    assistant_msg_color: Color::Rgb(131, 148, 150),
-    error_color: Color::Rgb(220, 50, 47),
-    success_color: Color::Rgb(133, 153, 0),
-    warning_color: Color::Rgb(181, 137, 0),
-    tab_active_bg: Color::Rgb(22, 55, 66),
-    tab_inactive_bg: Color::Rgb(0, 43, 54),
-    border_color: Color::Rgb(42, 65, 73),
+/// Catppuccin Mocha。
+pub const CATPPUCCIN: Theme = Theme {
+    name: "catppuccin",
+    bg: Color::Reset,
+    fg: Color::Rgb(0xCD, 0xD6, 0xF4),
+    dim: Color::Rgb(0x93, 0x99, 0xB2),
+    faint: Color::Rgb(0x6C, 0x70, 0x86),
+    accent: Color::Rgb(0xFA, 0xB3, 0x87),
+    accent_dim: Color::Rgb(0xC8, 0x7F, 0x5A),
+    user: Color::Rgb(0xCD, 0xD6, 0xF4),
+    tool: Color::Rgb(0xF5, 0xA9, 0x7D),
+    success: Color::Rgb(0xA6, 0xE3, 0xA1),
+    warning: Color::Rgb(0xF9, 0xE2, 0xAF),
+    error: Color::Rgb(0xF3, 0x8B, 0xA8),
+    border: Color::Rgb(0x58, 0x5B, 0x70),
+    code: Color::Rgb(0xA6, 0xE3, 0xA1),
+    diff_add: Color::Rgb(0xA6, 0xE3, 0xA1),
+    diff_del: Color::Rgb(0xF3, 0x8B, 0xA8),
+    diff_hunk: Color::Rgb(0x89, 0xB4, 0xFA),
+    selection_bg: Color::Rgb(0x31, 0x32, 0x44),
 };
 
-/// Nord 主题 —— "nord"
-/// 北极蓝调暗色主题，Arctic Ice Studio 设计
-pub const THEME_NORD: Theme = Theme {
-    name: String::new(),
-    bg: Color::Rgb(46, 52, 64),
-    fg: Color::Rgb(216, 222, 233),
-    accent: Color::Rgb(136, 192, 208),
-    accent_dim: Color::Rgb(94, 129, 172),
-    sidebar_bg: Color::Rgb(36, 42, 54),
-    sidebar_fg: Color::Rgb(196, 202, 213),
-    input_bg: Color::Rgb(56, 62, 74),
-    input_border: Color::Rgb(76, 82, 94),
-    user_msg_color: Color::Rgb(143, 188, 187),
-    assistant_msg_color: Color::Rgb(216, 222, 233),
-    error_color: Color::Rgb(191, 97, 106),
-    success_color: Color::Rgb(163, 190, 140),
-    warning_color: Color::Rgb(235, 203, 139),
-    tab_active_bg: Color::Rgb(56, 62, 74),
-    tab_inactive_bg: Color::Rgb(46, 52, 64),
-    border_color: Color::Rgb(76, 82, 94),
+/// Gruvbox Dark。
+pub const GRUVBOX: Theme = Theme {
+    name: "gruvbox",
+    bg: Color::Reset,
+    fg: Color::Rgb(0xEB, 0xDB, 0xB2),
+    dim: Color::Rgb(0xA8, 0x99, 0x84),
+    faint: Color::Rgb(0x7C, 0x6F, 0x64),
+    accent: Color::Rgb(0xFE, 0x80, 0x19),
+    accent_dim: Color::Rgb(0xC7, 0x64, 0x14),
+    user: Color::Rgb(0xEB, 0xDB, 0xB2),
+    tool: Color::Rgb(0xFA, 0xBD, 0x2F),
+    success: Color::Rgb(0xB8, 0xBB, 0x26),
+    warning: Color::Rgb(0xFA, 0xBD, 0x2F),
+    error: Color::Rgb(0xFB, 0x49, 0x34),
+    border: Color::Rgb(0x50, 0x49, 0x45),
+    code: Color::Rgb(0xB8, 0xBB, 0x26),
+    diff_add: Color::Rgb(0xB8, 0xBB, 0x26),
+    diff_del: Color::Rgb(0xFB, 0x49, 0x34),
+    diff_hunk: Color::Rgb(0x83, 0xA5, 0x98),
+    selection_bg: Color::Rgb(0x3C, 0x38, 0x36),
 };
 
-/// Monokai 主题 —— "monokai"
-/// 经典 Sublime Text 代码编辑器暗色主题
-pub const THEME_MONOKAI: Theme = Theme {
-    name: String::new(),
-    bg: Color::Rgb(39, 40, 34),
-    fg: Color::Rgb(248, 248, 242),
-    accent: Color::Rgb(166, 226, 46),
-    accent_dim: Color::Rgb(118, 168, 26),
-    sidebar_bg: Color::Rgb(29, 30, 24),
-    sidebar_fg: Color::Rgb(208, 208, 202),
-    input_bg: Color::Rgb(49, 50, 44),
-    input_border: Color::Rgb(69, 70, 64),
-    user_msg_color: Color::Rgb(102, 217, 239),
-    assistant_msg_color: Color::Rgb(248, 248, 242),
-    error_color: Color::Rgb(249, 38, 114),
-    success_color: Color::Rgb(166, 226, 46),
-    warning_color: Color::Rgb(230, 219, 116),
-    tab_active_bg: Color::Rgb(49, 50, 44),
-    tab_inactive_bg: Color::Rgb(39, 40, 34),
-    border_color: Color::Rgb(69, 70, 64),
+/// Nord。
+pub const NORD: Theme = Theme {
+    name: "nord",
+    bg: Color::Reset,
+    fg: Color::Rgb(0xD8, 0xDE, 0xE9),
+    dim: Color::Rgb(0x9A, 0xA4, 0xB8),
+    faint: Color::Rgb(0x6C, 0x76, 0x8A),
+    accent: Color::Rgb(0x88, 0xC0, 0xD0),
+    accent_dim: Color::Rgb(0x5E, 0x8C, 0xA0),
+    user: Color::Rgb(0xE5, 0xE9, 0xF0),
+    tool: Color::Rgb(0x88, 0xC0, 0xD0),
+    success: Color::Rgb(0xA3, 0xBE, 0x8C),
+    warning: Color::Rgb(0xEB, 0xCB, 0x8B),
+    error: Color::Rgb(0xBF, 0x61, 0x6A),
+    border: Color::Rgb(0x4C, 0x56, 0x6A),
+    code: Color::Rgb(0xA3, 0xBE, 0x8C),
+    diff_add: Color::Rgb(0xA3, 0xBE, 0x8C),
+    diff_del: Color::Rgb(0xBF, 0x61, 0x6A),
+    diff_hunk: Color::Rgb(0x81, 0xA1, 0xC1),
+    selection_bg: Color::Rgb(0x3B, 0x42, 0x52),
 };
 
-/// Tokyo Night 主题 —— "tokyo-night"
-/// 流行的 Neovim 暗色主题，folke 设计
-pub const THEME_TOKYO_NIGHT: Theme = Theme {
-    name: String::new(),
-    bg: Color::Rgb(26, 27, 38),
-    fg: Color::Rgb(169, 177, 214),
-    accent: Color::Rgb(122, 162, 247),
-    accent_dim: Color::Rgb(61, 89, 161),
-    sidebar_bg: Color::Rgb(22, 23, 34),
-    sidebar_fg: Color::Rgb(139, 147, 184),
-    input_bg: Color::Rgb(32, 33, 44),
-    input_border: Color::Rgb(52, 53, 64),
-    user_msg_color: Color::Rgb(125, 207, 255),
-    assistant_msg_color: Color::Rgb(169, 177, 214),
-    error_color: Color::Rgb(247, 118, 142),
-    success_color: Color::Rgb(158, 206, 106),
-    warning_color: Color::Rgb(224, 175, 104),
-    tab_active_bg: Color::Rgb(32, 33, 44),
-    tab_inactive_bg: Color::Rgb(26, 27, 38),
-    border_color: Color::Rgb(52, 53, 64),
+/// Dracula。
+pub const DRACULA: Theme = Theme {
+    name: "dracula",
+    bg: Color::Reset,
+    fg: Color::Rgb(0xF8, 0xF8, 0xF2),
+    dim: Color::Rgb(0xB8, 0xB8, 0xC8),
+    faint: Color::Rgb(0x7A, 0x7A, 0x90),
+    accent: Color::Rgb(0xBD, 0x93, 0xF9),
+    accent_dim: Color::Rgb(0x8F, 0x6B, 0xC8),
+    user: Color::Rgb(0xF8, 0xF8, 0xF2),
+    tool: Color::Rgb(0xBD, 0x93, 0xF9),
+    success: Color::Rgb(0x50, 0xFA, 0x7B),
+    warning: Color::Rgb(0xF1, 0xFA, 0x8C),
+    error: Color::Rgb(0xFF, 0x55, 0x55),
+    border: Color::Rgb(0x44, 0x47, 0x5A),
+    code: Color::Rgb(0x50, 0xFA, 0x7B),
+    diff_add: Color::Rgb(0x50, 0xFA, 0x7B),
+    diff_del: Color::Rgb(0xFF, 0x55, 0x55),
+    diff_hunk: Color::Rgb(0x8B, 0xE9, 0xFD),
+    selection_bg: Color::Rgb(0x33, 0x35, 0x48),
 };
 
-/// Catppuccin Mocha 主题 —— "catppuccin"
-/// 现代柔和粉彩暗色主题，Catppuccin 社区设计
-pub const THEME_CATPPUCCIN: Theme = Theme {
-    name: String::new(),
-    bg: Color::Rgb(30, 30, 46),
-    fg: Color::Rgb(205, 214, 244),
-    accent: Color::Rgb(203, 166, 247),
-    accent_dim: Color::Rgb(148, 113, 203),
-    sidebar_bg: Color::Rgb(24, 24, 37),
-    sidebar_fg: Color::Rgb(186, 194, 222),
-    input_bg: Color::Rgb(36, 36, 52),
-    input_border: Color::Rgb(56, 56, 72),
-    user_msg_color: Color::Rgb(137, 220, 235),
-    assistant_msg_color: Color::Rgb(205, 214, 244),
-    error_color: Color::Rgb(243, 139, 168),
-    success_color: Color::Rgb(166, 227, 161),
-    warning_color: Color::Rgb(249, 226, 175),
-    tab_active_bg: Color::Rgb(36, 36, 52),
-    tab_inactive_bg: Color::Rgb(30, 30, 46),
-    border_color: Color::Rgb(56, 56, 72),
-};
-
-/// One Dark 主题 —— "one-dark"
-/// Atom 编辑器经典暗色主题
-pub const THEME_ONE_DARK: Theme = Theme {
-    name: String::new(),
-    bg: Color::Rgb(40, 44, 52),
-    fg: Color::Rgb(171, 178, 191),
-    accent: Color::Rgb(97, 175, 239),
-    accent_dim: Color::Rgb(56, 110, 164),
-    sidebar_bg: Color::Rgb(33, 37, 43),
-    sidebar_fg: Color::Rgb(131, 138, 151),
-    input_bg: Color::Rgb(48, 52, 60),
-    input_border: Color::Rgb(68, 72, 80),
-    user_msg_color: Color::Rgb(86, 182, 194),
-    assistant_msg_color: Color::Rgb(171, 178, 191),
-    error_color: Color::Rgb(224, 108, 117),
-    success_color: Color::Rgb(152, 195, 121),
-    warning_color: Color::Rgb(229, 192, 123),
-    tab_active_bg: Color::Rgb(48, 52, 60),
-    tab_inactive_bg: Color::Rgb(40, 44, 52),
-    border_color: Color::Rgb(68, 72, 80),
-};
-
-/// Everforest 主题 —— "everforest"
-/// 森林绿调暗色主题，sainnhe 设计
-pub const THEME_EVERFOREST: Theme = Theme {
-    name: String::new(),
-    bg: Color::Rgb(45, 53, 59),
-    fg: Color::Rgb(211, 198, 170),
-    accent: Color::Rgb(167, 192, 128),
-    accent_dim: Color::Rgb(125, 150, 96),
-    sidebar_bg: Color::Rgb(35, 43, 49),
-    sidebar_fg: Color::Rgb(181, 168, 140),
-    input_bg: Color::Rgb(55, 63, 69),
-    input_border: Color::Rgb(75, 83, 89),
-    user_msg_color: Color::Rgb(127, 187, 179),
-    assistant_msg_color: Color::Rgb(211, 198, 170),
-    error_color: Color::Rgb(230, 126, 128),
-    success_color: Color::Rgb(167, 192, 128),
-    warning_color: Color::Rgb(219, 188, 127),
-    tab_active_bg: Color::Rgb(55, 63, 69),
-    tab_inactive_bg: Color::Rgb(45, 53, 59),
-    border_color: Color::Rgb(75, 83, 89),
-};
-
-/// 所有可用主题名称列表
-pub const ALL_THEME_NAMES: &[&str] = &[
-    "default",
-    "cyber-dark",
-    "daylight",
-    "light",
-    "dracula",
-    "gruvbox",
-    "solarized-dark",
-    "nord",
-    "monokai",
+/// 全部主题名（`/theme` 使用）。
+pub const THEME_NAMES: &[&str] = &[
+    "claude",
+    "claude-light",
+    "cyber",
     "tokyo-night",
     "catppuccin",
-    "one-dark",
-    "everforest",
-];
-
-/// `/theme` 无参数时循环切换所用的主题顺序（跳过别名，避免重复观感）。
-pub const CYCLE_THEMES: &[&str] = &[
-    "cyber-dark",
-    "tokyo-night",
-    "catppuccin",
-    "dracula",
-    "nord",
-    "one-dark",
     "gruvbox",
-    "everforest",
-    "monokai",
-    "solarized-dark",
-    "daylight",
+    "nord",
+    "dracula",
 ];
 
-/// 根据名称获取主题
-///
-/// 支持 11 种内置主题，未知名称回退到 cyber-dark。
-/// "default" 和 "cyber-dark" 等价，"light" 是 "daylight" 的别名。
-pub fn get_theme(name: &str) -> Theme {
-    let mut theme = match name {
-        "daylight" | "light" => THEME_DAYLIGHT,
-        "dracula" => THEME_DRACULA,
-        "gruvbox" => THEME_GRUVBOX,
-        "solarized-dark" => THEME_SOLARIZED_DARK,
-        "nord" => THEME_NORD,
-        "monokai" => THEME_MONOKAI,
-        "tokyo-night" => THEME_TOKYO_NIGHT,
-        "catppuccin" => THEME_CATPPUCCIN,
-        "one-dark" => THEME_ONE_DARK,
-        "everforest" => THEME_EVERFOREST,
-        _ => THEME_CYBER_DARK,
-    };
-    theme.name = name.to_string();
-    theme
+/// 按名字取主题，未知名字回退到 `claude`。
+pub fn get(name: &str) -> Theme {
+    match name.trim().to_ascii_lowercase().as_str() {
+        "claude" | "default" => CLAUDE_DARK,
+        "claude-light" | "light" => CLAUDE_LIGHT,
+        "cyber" | "cyber-dark" => CYBER_DARK,
+        "tokyo-night" | "tokyo" => TOKYO_NIGHT,
+        "catppuccin" | "mocha" => CATPPUCCIN,
+        "gruvbox" => GRUVBOX,
+        "nord" => NORD,
+        "dracula" => DRACULA,
+        _ => CLAUDE_DARK,
+    }
+}
+
+/// 默认主题。
+pub fn default_theme() -> Theme {
+    CLAUDE_DARK
 }
 
 #[cfg(test)]
@@ -328,151 +254,42 @@ mod tests {
     use super::*;
 
     #[test]
-    fn get_theme_cyber_dark_default() {
-        let theme = get_theme("default");
-        assert_eq!(theme.bg, Color::Rgb(18, 18, 24));
-        assert_eq!(theme.accent, Color::Rgb(0, 212, 255));
+    fn default_theme_is_claude() {
+        assert_eq!(default_theme().name, "claude");
     }
 
     #[test]
-    fn get_theme_daylight_by_name() {
-        let theme = get_theme("daylight");
-        assert_eq!(theme.bg, Color::Rgb(245, 245, 250));
-        assert_eq!(theme.fg, Color::Rgb(30, 30, 40));
-    }
-
-    #[test]
-    fn get_theme_light_alias_returns_daylight() {
-        let theme = get_theme("light");
-        assert_eq!(theme.bg, Color::Rgb(245, 245, 250));
-    }
-
-    #[test]
-    fn get_theme_unknown_falls_back_to_cyber_dark() {
-        let theme = get_theme("nonexistent");
-        assert_eq!(theme.bg, Color::Rgb(18, 18, 24));
-    }
-
-    #[test]
-    fn get_theme_preserves_name_in_return() {
-        let theme = get_theme("custom-theme");
-        assert_eq!(theme.name, "custom-theme");
-    }
-
-    #[test]
-    fn get_theme_cyber_dark_has_expected_colors() {
-        let theme = get_theme("default");
-        assert_eq!(theme.sidebar_bg, Color::Rgb(14, 14, 20));
-        assert_eq!(theme.user_msg_color, Color::Rgb(100, 200, 255));
-        assert_eq!(theme.assistant_msg_color, Color::Rgb(200, 220, 240));
-        assert_eq!(theme.success_color, Color::Rgb(80, 255, 120));
-        assert_eq!(theme.warning_color, Color::Rgb(255, 200, 60));
-    }
-
-    #[test]
-    fn two_themes_have_different_accent_colors() {
-        let dark = get_theme("default");
-        let light = get_theme("daylight");
-        assert_ne!(dark.accent, light.accent);
-    }
-
-    #[test]
-    fn get_theme_empty_string_returns_cyber_dark() {
-        let theme = get_theme("");
-        assert_eq!(theme.bg, Color::Rgb(18, 18, 24));
-    }
-
-    #[test]
-    fn get_theme_dracula() {
-        let theme = get_theme("dracula");
-        assert_eq!(theme.bg, Color::Rgb(40, 42, 54));
-        assert_eq!(theme.accent, Color::Rgb(189, 147, 249));
-    }
-
-    #[test]
-    fn get_theme_gruvbox() {
-        let theme = get_theme("gruvbox");
-        assert_eq!(theme.bg, Color::Rgb(40, 40, 40));
-        assert_eq!(theme.accent, Color::Rgb(184, 187, 38));
-    }
-
-    #[test]
-    fn get_theme_solarized_dark() {
-        let theme = get_theme("solarized-dark");
-        assert_eq!(theme.bg, Color::Rgb(0, 43, 54));
-        assert_eq!(theme.accent, Color::Rgb(181, 137, 0));
-    }
-
-    #[test]
-    fn get_theme_nord() {
-        let theme = get_theme("nord");
-        assert_eq!(theme.bg, Color::Rgb(46, 52, 64));
-        assert_eq!(theme.accent, Color::Rgb(136, 192, 208));
-    }
-
-    #[test]
-    fn get_theme_monokai() {
-        let theme = get_theme("monokai");
-        assert_eq!(theme.bg, Color::Rgb(39, 40, 34));
-        assert_eq!(theme.accent, Color::Rgb(166, 226, 46));
-    }
-
-    #[test]
-    fn get_theme_tokyo_night() {
-        let theme = get_theme("tokyo-night");
-        assert_eq!(theme.bg, Color::Rgb(26, 27, 38));
-        assert_eq!(theme.accent, Color::Rgb(122, 162, 247));
-    }
-
-    #[test]
-    fn get_theme_catppuccin() {
-        let theme = get_theme("catppuccin");
-        assert_eq!(theme.bg, Color::Rgb(30, 30, 46));
-        assert_eq!(theme.accent, Color::Rgb(203, 166, 247));
-    }
-
-    #[test]
-    fn get_theme_one_dark() {
-        let theme = get_theme("one-dark");
-        assert_eq!(theme.bg, Color::Rgb(40, 44, 52));
-        assert_eq!(theme.accent, Color::Rgb(97, 175, 239));
-    }
-
-    #[test]
-    fn get_theme_everforest() {
-        let theme = get_theme("everforest");
-        assert_eq!(theme.bg, Color::Rgb(45, 53, 59));
-        assert_eq!(theme.accent, Color::Rgb(167, 192, 128));
-    }
-
-    #[test]
-    fn all_themes_have_different_backgrounds() {
-        let names = [
-            "default",
-            "daylight",
-            "dracula",
-            "gruvbox",
-            "solarized-dark",
-            "nord",
-            "monokai",
-            "tokyo-night",
-            "catppuccin",
-            "one-dark",
-            "everforest",
-        ];
-        let mut seen = std::collections::HashSet::new();
-        for name in &names {
-            let theme = get_theme(name);
-            let key = format!("{:?}", theme.bg);
-            assert!(seen.insert(key), "主题 {} 的背景色与其他主题重复", name);
+    fn every_theme_name_resolves() {
+        for name in THEME_NAMES {
+            assert_eq!(get(name).name, *name, "theme {name} is broken");
         }
     }
 
     #[test]
-    fn all_theme_names_are_valid() {
-        for name in ALL_THEME_NAMES {
-            let theme = get_theme(name);
-            assert!(!theme.name.is_empty());
-        }
+    fn unknown_theme_falls_back() {
+        assert_eq!(get("nope").name, "claude");
+        assert_eq!(get("CLAUDE").name, "claude");
+        assert_eq!(get("light").name, "claude-light");
+    }
+
+    #[test]
+    fn accent_is_warm_orange_by_default() {
+        let theme = get("claude");
+        assert_eq!(theme.accent, Color::Rgb(0xD9, 0x77, 0x57));
+    }
+
+    #[test]
+    fn theme_names_are_unique() {
+        let mut names: Vec<&str> = THEME_NAMES.to_vec();
+        names.sort_unstable();
+        names.dedup();
+        assert_eq!(names.len(), THEME_NAMES.len());
+    }
+
+    #[test]
+    fn light_theme_uses_dark_text() {
+        let theme = get("claude-light");
+        assert_ne!(theme.fg, CLAUDE_DARK.fg);
+        assert_eq!(theme.dialog_border(), theme.accent);
     }
 }
