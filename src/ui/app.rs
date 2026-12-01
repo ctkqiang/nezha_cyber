@@ -435,18 +435,10 @@ impl App {
             app.push_system(format!("配置警告：{warning}"));
         }
         if !app.api.has_key() {
-            let current_model = app.session_snapshot().model;
-            if models::is_opencode(&current_model) {
-                app.push_system(
-                    "OpenCode 模型未配置密钥：免费模型可能仍可用（有额度限制）；常见 429/401 时设置 OPENCODE_API_KEY，或改用 OpenCode Go / 官方 DeepSeek 模型。",
-                );
-                app.status.set(StatusLevel::Warning, "OpenCode 未配置 Key");
-            } else {
-                app.push_system(
-                    "未配置 API 密钥：请在 .env 或环境变量中设置 DEEPSEEK_TOKEN。可用 /doctor 自检。",
-                );
-                app.status.set(StatusLevel::Error, "缺少 DEEPSEEK_TOKEN");
-            }
+            app.push_system(
+                "未配置 API 密钥：请在 .env 或环境变量中设置 DEEPSEEK_TOKEN。可用 /doctor 自检。",
+            );
+            app.status.set(StatusLevel::Error, "缺少 DEEPSEEK_TOKEN");
         } else if app.session_snapshot().messages.len() > 1 {
             app.status.set(
                 StatusLevel::Info,
@@ -792,7 +784,7 @@ impl App {
                     && (error.contains("429") || error.contains("Free") || error.contains("401"))
                 {
                     self.push_system(
-                        "OpenCode 免费模型提示：设置 OPENCODE_API_KEY 后重试；仍失败可改用 OpenCode Go 或官方 DeepSeek 模型。",
+                        "OpenCode 免费模型提示：无需注册或密钥，免费额度暂时用尽时请稍后重试；若配置了 OPENCODE_API_KEY，请检查是否有效。",
                     );
                 }
             }
@@ -1916,8 +1908,6 @@ impl App {
         let id = resolved.id.clone();
         let base_url = resolved.base_url.clone();
         let api_key = resolved.api_key.clone();
-        let missing = resolved.missing_key;
-        let provider = resolved.provider;
         {
             let mut session = self.session_guard();
             session.model = id.clone();
@@ -1926,11 +1916,6 @@ impl App {
         let label = models::display_name(&id);
         self.status
             .set(StatusLevel::Success, format!("模型已切换为 {label}"));
-        if provider == models::Provider::OpenCode && missing {
-            self.push_system(
-                "OpenCode 免费模型未配置密钥：可能受免费额度限制。设置 OPENCODE_API_KEY，或改用 OpenCode Go / 官方 DeepSeek 模型。",
-            );
-        }
     }
 
     fn set_theme(&mut self, name: &str) {
@@ -2332,7 +2317,7 @@ impl App {
         self.push_system(text);
         if provider != models::Provider::DeepSeek {
             self.push_system(
-                "当前模型由 OpenCode 提供，没有账户余额接口；免费额度用尽时会出现 429。",
+                "当前模型由 OpenCode 提供，没有账户余额接口；免费模型无需注册，共享额度用尽时会出现 429，稍后重试即可。",
             );
             return;
         }
@@ -2473,7 +2458,7 @@ impl App {
         let key_ok = self.api.has_key();
         let key_label = match provider {
             models::Provider::DeepSeek => "API 密钥",
-            models::Provider::OpenCode => "OpenCode 密钥（可选）",
+            models::Provider::OpenCode => "OpenCode 密钥（可选，默认公共访问）",
         };
         let git = process::run(
             "git",
@@ -2531,7 +2516,7 @@ impl App {
                     "\n\n修复：export DEEPSEEK_TOKEN=sk-xxx 或在 .env 中设置。",
                 ),
                 models::Provider::OpenCode => text.push_str(
-                    "\n\nOpenCode 免费模型可能无需 Key，但有额度限制；429 时设置 OPENCODE_API_KEY 或改用 OpenCode Go。",
+                    "\n\nOpenCode 免费模型默认使用公共访问，无需注册；429 表示共享额度暂时用尽，稍后重试。",
                 ),
             }
         }

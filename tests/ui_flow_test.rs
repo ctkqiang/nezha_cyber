@@ -358,6 +358,10 @@ async fn opencode_free_model_switches_provider_and_endpoint() {
         harness.app.api.config().base_url,
         nezha_cyber::models::OPENCODE_BASE_URL
     );
+    assert_eq!(
+        harness.app.api.config().api_key,
+        nezha_cyber::models::OPENCODE_PUBLIC_KEY
+    );
     assert!(harness.app.dialog.is_none());
 }
 

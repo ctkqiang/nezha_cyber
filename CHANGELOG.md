@@ -2,6 +2,22 @@
 
 本文件记录面向用户的变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## 0.6.1 — OpenCode 免费模型无需注册/密钥
+
+### 修复
+
+- OpenCode 免费模型默认使用公共 Key `public`，不再要求 `OPENCODE_API_KEY`；
+  修复此前发送空 `Authorization` 导致的 `401 authentication_error`。
+- 未配置密钥时不再提示注册或 OpenCode Go；`429` 仅表示共享免费额度
+  暂时用尽，稍后重试即可。
+- API 客户端只在密钥非空时发送 `Authorization`，无鉴权的本地
+  OpenAI 兼容网关也能直接使用。
+- `OPENCODE_API_KEY` 仍可选：配置后覆盖公共访问，使用自己的 Console 密钥。
+
+### 版本
+
+- 版本号 0.6.1。
+
 ## 0.6.0 — 全中文界面
 
 ### 变更

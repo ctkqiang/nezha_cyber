@@ -100,13 +100,20 @@ impl ApiClient {
         !self.config.api_key.trim().is_empty()
     }
 
+    /// 仅在配置了密钥时附加 `Authorization`；OpenCode 免费模型使用 `public` 公钥。
+    fn authed(&self, request: reqwest::RequestBuilder) -> reqwest::RequestBuilder {
+        if self.config.api_key.trim().is_empty() {
+            request
+        } else {
+            request.bearer_auth(self.config.api_key.trim())
+        }
+    }
+
     /// 查询账户余额。
     pub async fn check_balance(&self) -> Result<BalanceInfo, String> {
         let url = format!("{}/user/balance", self.config.base_url);
         let response = self
-            .http
-            .get(&url)
-            .header("Authorization", format!("Bearer {}", self.config.api_key))
+            .authed(self.http.get(&url))
             .send()
             .await
             .map_err(|error| format!("余额查询失败：{error}"))?;
@@ -162,9 +169,7 @@ impl ApiClient {
         let url = format!("{}/chat/completions", self.config.base_url);
 
         let response = self
-            .http
-            .post(&url)
-            .header("Authorization", format!("Bearer {}", self.config.api_key))
+            .authed(self.http.post(&url))
             .header("Content-Type", "application/json")
             .json(&request)
             .send()
@@ -251,9 +256,7 @@ impl ApiClient {
         };
         let url = format!("{}/chat/completions", self.config.base_url);
         let response = self
-            .http
-            .post(&url)
-            .header("Authorization", format!("Bearer {}", self.config.api_key))
+            .authed(self.http.post(&url))
             .header("Content-Type", "application/json")
             .json(&request)
             .send()

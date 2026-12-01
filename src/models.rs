@@ -52,6 +52,9 @@ pub struct ModelPreset {
 /// OpenCode 的 OpenAI 兼容端点。
 pub const OPENCODE_BASE_URL: &str = "https://opencode.ai/inference/openai/v1";
 
+/// OpenCode 免费模型使用的公共鉴权值（无需注册或 API Key）。
+pub const OPENCODE_PUBLIC_KEY: &str = "public";
+
 /// 项目默认定价（CNY / 百万 token），用于没有预设的模型。
 pub const DEFAULT_PRICING: Pricing = Pricing {
     prompt_price_per_m: 2.0,
@@ -262,8 +265,8 @@ pub struct ResolvedModel {
 /// 根据模型与配置解析 base URL 和 Key。
 ///
 /// - DeepSeek / 未知模型：使用配置里的 `apiBase` / `apiKey`；
-/// - OpenCode：固定使用 OpenCode 推理端点，Key 取 `OPENCODE_API_KEY`
-///   （或配置里的 `opencodeApiKey`）。
+/// - OpenCode：固定使用 OpenCode 推理端点；默认公共 Key `public`（无需注册），
+///   配置了 `OPENCODE_API_KEY` / `opencodeApiKey` 时优先使用。
 pub fn resolve(
     model: &str,
     settings: &Settings,
@@ -277,14 +280,20 @@ pub fn resolve(
     let id = preset.map(|preset| preset.id).unwrap_or(model).to_string();
     match provider {
         Provider::OpenCode => {
-            let key = settings.opencode_api_key();
+            let configured = settings.opencode_api_key();
+            // OpenCode 免费模型默认使用公共 Key，无需注册；配置了个人 Key 时优先使用。
+            let api_key = if configured.trim().is_empty() {
+                OPENCODE_PUBLIC_KEY.to_string()
+            } else {
+                configured
+            };
             ResolvedModel {
                 preset,
                 provider,
                 id,
                 base_url: OPENCODE_BASE_URL.to_string(),
-                missing_key: key.is_empty(),
-                api_key: key,
+                missing_key: false,
+                api_key,
             }
         }
         Provider::DeepSeek => ResolvedModel {
@@ -404,10 +413,21 @@ mod tests {
     }
 
     #[test]
-    fn opencode_without_key_is_marked_missing() {
+    fn opencode_without_key_uses_public_key() {
         let settings = Settings::default();
         let resolved = resolve("big-pickle", &settings, "https://api.deepseek.com", "");
-        assert!(resolved.missing_key);
+        assert_eq!(resolved.api_key, OPENCODE_PUBLIC_KEY);
+        assert!(!resolved.missing_key);
+    }
+
+    #[test]
+    fn opencode_configured_key_overrides_public() {
+        let settings = Settings {
+            opencode_api_key: Some("oc_sk_test".into()),
+            ..Settings::default()
+        };
+        let resolved = resolve("big-pickle", &settings, "https://api.deepseek.com", "");
+        assert_eq!(resolved.api_key, "oc_sk_test");
     }
 
     #[test]

@@ -213,9 +213,10 @@ python3 scripts/render_screenshot.py   # 依赖 rsvg-convert
 | Iceman 免费版 | `iceman-free` |
 | Beam 免费版 | `beam-free` |
 
-密钥：`OPENCODE_API_KEY`（Console 创建，`oc_sk_...`）或配置 `opencodeApiKey`。
-免费模型有额度限制：用尽会返回 `429`，此时设置密钥、改用 OpenCode Go，
-或切回官方 DeepSeek 模型。费用显示为 `¥0.0000`。
+免费模型**无需注册、无需 API Key**：nezha 默认使用 OpenCode 的公共访问
+（`Bearer public`）直接调用。共享免费额度用尽时会返回 `429`，稍后重试即可；
+也可以选择性地配置 `OPENCODE_API_KEY`（`oc_sk_...`）覆盖公共访问。
+费用显示为 `¥0.0000`。
 
 ### 自定义模型
 
@@ -546,7 +547,7 @@ nezha -p "列出所有 unwrap() 调用" --permission-mode plan --max-turns 10
 | `model` | 默认模型，可用 `--model` / `/model` 覆盖 |
 | `apiBase` | 端点，默认 `https://api.deepseek.com` |
 | `apiKey` | DeepSeek 密钥，建议留空用环境变量；也接受 `api_key` |
-| `opencodeApiKey` | OpenCode 密钥（`oc_sk_...`），也可用 `OPENCODE_API_KEY` |
+| `opencodeApiKey` | 可选；OpenCode 密钥（`oc_sk_...`），免费模型默认用公共访问 |
 | `theme` | `claude`、`claude-light`、`cyber`、`tokyo-night`、`catppuccin`、`gruvbox`、`nord`、`dracula` |
 | `agent` | 默认主智能体名 |
 | `maxTurns` | 单轮最大工具往返次数（1-200） |
@@ -561,7 +562,7 @@ nezha -p "列出所有 unwrap() 调用" --permission-mode plan --max-turns 10
 | --- | --- |
 | `DEEPSEEK_TOKEN` | API 密钥（也支持 `DEEPSEEK_API_KEY` / `OPENAI_API_KEY`） |
 | `DEEPSEEK_API_BASE` | 覆盖端点（也支持 `OPENAI_BASE_URL`） |
-| `OPENCODE_API_KEY` | OpenCode Console 密钥（免费模型可选，429 时建议设置） |
+| `OPENCODE_API_KEY` | 可选；覆盖 OpenCode 免费模型的公共访问 |
 | `NEZHA_MODEL` | 覆盖默认模型 |
 | `NEZHA_HOME` | 用户配置目录，默认 `~/.nezha` |
 

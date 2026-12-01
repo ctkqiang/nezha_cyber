@@ -130,7 +130,8 @@ pub struct Settings {
     /// API Key（建议用环境变量或 .env，而不是提交到仓库）。
     #[serde(alias = "api_key", alias = "apiToken")]
     pub api_key: Option<String>,
-    /// OpenCode API Key（`oc_sk_...`），也可以从 `OPENCODE_API_KEY` 读取。
+    /// 可选：OpenCode API Key（`oc_sk_...`），也可以从 `OPENCODE_API_KEY` 读取；
+    /// 免费模型默认使用公共访问，无需配置。
     #[serde(alias = "opencode_api_key", alias = "openCodeApiKey")]
     pub opencode_api_key: Option<String>,
     /// 界面主题。
@@ -243,7 +244,8 @@ impl Settings {
             .to_string()
     }
 
-    /// OpenCode API Key：配置 > `OPENCODE_API_KEY` / `OPENCODE_ZEN_API_KEY`。
+    /// 可选 OpenCode API Key：配置 > `OPENCODE_API_KEY` / `OPENCODE_ZEN_API_KEY`；
+    /// 未配置时返回空，由模型层回退到公共 Key `public`。
     pub fn opencode_api_key(&self) -> String {
         self.opencode_api_key
             .clone()

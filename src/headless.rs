@@ -86,10 +86,7 @@ pub async fn run(config: Config, args: PrintArgs) -> Result<(), String> {
         resolved.id,
     ));
     if missing_key && provider == crate::models::Provider::DeepSeek {
-        return Err("未配置 API Key：请设置 DEEPSEEK_TOKEN 或在 .env 中写入".into());
-    }
-    if missing_key && args.common.verbose {
-        eprintln!("提示：OpenCode 模型未配置 OPENCODE_API_KEY，可能受免费额度限制。");
+        return Err("未配置 API 密钥：请设置 DEEPSEEK_TOKEN 或在 .env 中写入".into());
     }
 
     // ---- 权限 ----
