@@ -179,11 +179,7 @@ impl ApiClient {
         let status = response.status();
         if !status.is_success() {
             let body = response.text().await.unwrap_or_default();
-            return Err(format!(
-                "API 返回错误 {}：{}",
-                status.as_u16(),
-                truncate(&body, 400)
-            ));
+            return Err(api_error(status.as_u16(), &body, &self.config.base_url));
         }
         if cancel.load(Ordering::Relaxed) {
             return Ok(());
@@ -265,11 +261,7 @@ impl ApiClient {
         let status = response.status();
         if !status.is_success() {
             let body = response.text().await.unwrap_or_default();
-            return Err(format!(
-                "API 返回错误 {}：{}",
-                status.as_u16(),
-                truncate(&body, 400)
-            ));
+            return Err(api_error(status.as_u16(), &body, &self.config.base_url));
         }
         let parsed: ChatCompletionResponse = response
             .json()
@@ -297,6 +289,20 @@ fn finish(
     }
     let _ = tx.send(StreamEvent::Done(usage));
     Ok(())
+}
+
+fn api_error(status: u16, body: &str, base_url: &str) -> String {
+    if base_url.contains("opencode.ai") {
+        if status == 429 || body.contains("FreeUsageLimitError") {
+            return "OpenCode 免费模型额度暂时用尽（429）：无需注册或密钥，请稍后重试。"
+                .to_string();
+        }
+        if status == 401 {
+            return "OpenCode 免费模型鉴权失败（401）：请重试；如配置了 OPENCODE_API_KEY，请检查是否有效。"
+                .to_string();
+        }
+    }
+    format!("API 返回错误 {status}：{}", truncate(body, 400))
 }
 
 fn truncate(text: &str, max: usize) -> String {
@@ -470,5 +476,38 @@ mod tests {
         let parsed: StreamResponse = serde_json::from_str(&raw).unwrap();
         assert_eq!(parsed.choices[0].delta.content.as_deref(), Some("你好"));
         assert_eq!(parsed.usage.unwrap().total_tokens, 5);
+    }
+
+    #[test]
+    fn opencode_free_limit_error_is_chinese() {
+        let error = api_error(
+            429,
+            r#"{"type":"error","error":{"type":"FreeUsageLimitError","message":"Free usage limit reached."}}"#,
+            "https://opencode.ai/inference/openai/v1",
+        );
+        assert!(error.contains("额度暂时用尽"));
+        assert!(!error.contains("OpenCode Go"));
+        assert!(!error.contains("subscribe"));
+    }
+
+    #[test]
+    fn opencode_auth_error_is_chinese() {
+        let error = api_error(
+            401,
+            r#"{"error":"invalid token"}"#,
+            "https://opencode.ai/inference/openai/v1",
+        );
+        assert!(error.contains("鉴权失败"));
+        assert!(!error.contains("OpenCode Go"));
+    }
+
+    #[test]
+    fn deepseek_errors_keep_raw_body() {
+        let error = api_error(
+            400,
+            r#"{"error":"bad request"}"#,
+            "https://api.deepseek.com",
+        );
+        assert!(error.contains("bad request"));
     }
 }
