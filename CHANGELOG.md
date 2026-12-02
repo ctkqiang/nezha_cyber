@@ -2,6 +2,19 @@
 
 本文件记录面向用户的变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## 0.6.4 — 说明 OpenCode 免费通道限制
+
+### 修复
+
+- 明确 OpenCode 免费模型仅对 OpenCode 客户端开放；第三方直连会返回 `429`，
+  不再显示「稍后重试即可」这类误导信息。
+- 模型菜单中 OpenCode 免费项标注「仅 OpenCode 客户端」。
+- `401` / `429` 错误保持中文，不再出现 OpenCode Go 提示。
+
+### 版本
+
+- 版本号 0.6.4。
+
 ## 0.6.3 — 真正移除重复的 OpenCode 提示
 
 ### 修复

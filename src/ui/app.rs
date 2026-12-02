@@ -1775,7 +1775,7 @@ impl App {
                     .map(|preset| {
                         let mut detail = format!("{} · {}", preset.provider.label(), preset.id);
                         if preset.free {
-                            detail.push_str(" · 免费");
+                            detail.push_str(" · 仅 OpenCode 客户端");
                         }
                         if preset.legacy {
                             detail.push_str(" · 旧版");
@@ -2309,7 +2309,7 @@ impl App {
         self.push_system(text);
         if provider != models::Provider::DeepSeek {
             self.push_system(
-                "当前模型由 OpenCode 提供，没有账户余额接口；免费模型无需注册，共享额度用尽时会出现 429，稍后重试即可。",
+                "当前模型由 OpenCode 提供，没有账户余额接口；其免费通道仅对 OpenCode 客户端开放，第三方直连会被 429 拒绝。",
             );
             return;
         }
@@ -2504,11 +2504,11 @@ impl App {
         ));
         if !key_ok {
             match provider {
-                models::Provider::DeepSeek => text.push_str(
-                    "\n\n修复：export DEEPSEEK_TOKEN=sk-xxx 或在 .env 中设置。",
-                ),
+                models::Provider::DeepSeek => {
+                    text.push_str("\n\n修复：export DEEPSEEK_TOKEN=sk-xxx 或在 .env 中设置。")
+                }
                 models::Provider::OpenCode => text.push_str(
-                    "\n\nOpenCode 免费模型默认使用公共访问，无需注册；429 表示共享额度暂时用尽，稍后重试。",
+                    "\n\nOpenCode 免费通道仅对 OpenCode 客户端开放；第三方直连会返回 429。",
                 ),
             }
         }

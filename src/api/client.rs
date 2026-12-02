@@ -294,7 +294,7 @@ fn finish(
 fn api_error(status: u16, body: &str, base_url: &str) -> String {
     if base_url.contains("opencode.ai") {
         if status == 429 || body.contains("FreeUsageLimitError") {
-            return "OpenCode 免费模型额度暂时用尽（429）：无需注册或密钥，请稍后重试。"
+            return "OpenCode 免费模型通道仅对 OpenCode 客户端开放（429）：第三方直连会被拒绝，请改用官方 DeepSeek 模型。"
                 .to_string();
         }
         if status == 401 {
@@ -485,7 +485,7 @@ mod tests {
             r#"{"type":"error","error":{"type":"FreeUsageLimitError","message":"Free usage limit reached."}}"#,
             "https://opencode.ai/inference/openai/v1",
         );
-        assert!(error.contains("额度暂时用尽"));
+        assert!(error.contains("仅对 OpenCode 客户端开放"));
         assert!(!error.contains("OpenCode Go"));
         assert!(!error.contains("subscribe"));
     }

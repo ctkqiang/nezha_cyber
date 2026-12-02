@@ -213,10 +213,11 @@ python3 scripts/render_screenshot.py   # 依赖 rsvg-convert
 | Iceman 免费版 | `iceman-free` |
 | Beam 免费版 | `beam-free` |
 
-免费模型**无需注册、无需 API Key**：nezha 默认使用 OpenCode 的公共访问
-（`Bearer public`）直接调用。共享免费额度用尽时会返回 `429`，稍后重试即可；
-也可以选择性地配置 `OPENCODE_API_KEY`（`oc_sk_...`）覆盖公共访问。
-费用显示为 `¥0.0000`。
+OpenCode 的免费模型**不要求注册，也不要求个人 API Key**，但它的免费通道
+**只对 OpenCode 客户端开放**（服务端会校验客户端通道）。nezha 使用相同的
+公共 Key `Bearer public` 仍会收到 `429`；这是 OpenCode 服务端的限制，
+不是鉴权配置问题。可在 OpenCode 客户端内使用这些免费模型，或改用官方
+DeepSeek 模型；配置 `OPENCODE_API_KEY` 只会覆盖鉴权，不能绕过该限制。
 
 ### 自定义模型
 
