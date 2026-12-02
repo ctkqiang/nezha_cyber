@@ -664,6 +664,22 @@ async fn ctrl_c_quits_when_idle_and_empty() {
 }
 
 #[tokio::test]
+async fn opencode_error_is_reported_once() {
+    let mut harness = test_app();
+    harness.app.session_lock().model = "big-pickle".into();
+    harness.app.on_ui_event(UiEvent::Engine(EngineEvent::Error(
+        "OpenCode 免费模型额度暂时用尽（429）：无需注册或密钥，请稍后重试。".into(),
+    )));
+    let session = harness.app.session_snapshot();
+    let count = session
+        .messages
+        .iter()
+        .filter(|message| message.content.contains("OpenCode 免费模型"))
+        .count();
+    assert_eq!(count, 1, "OpenCode 错误不应重复追加提示");
+}
+
+#[tokio::test]
 async fn unknown_command_reports_error() {
     let mut harness = test_app();
     harness.type_text("/nope");

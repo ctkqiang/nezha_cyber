@@ -779,14 +779,6 @@ impl App {
                 self.streaming.current_tool = None;
                 self.push_system(format!("错误：{error}"));
                 self.status.set(StatusLevel::Error, "请求失败");
-                let model = self.session_guard().model.clone();
-                if models::is_opencode(&model)
-                    && (error.contains("429") || error.contains("Free") || error.contains("401"))
-                {
-                    self.push_system(
-                        "OpenCode 免费模型提示：无需注册或密钥，免费额度暂时用尽时请稍后重试；若配置了 OPENCODE_API_KEY，请检查是否有效。",
-                    );
-                }
             }
             EngineEvent::TurnFinished => {
                 self.streaming.active = false;

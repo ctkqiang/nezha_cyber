@@ -2,6 +2,13 @@
 
 本文件记录面向用户的变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## 0.6.3 — 真正移除重复的 OpenCode 提示
+
+### 修复
+
+- 请求失败后只保留一条 OpenCode 错误，不再追加第二条「OpenCode 免费模型提示」。
+- 版本号 0.6.3。
+
 ## 0.6.2 — OpenCode 免费额度提示中文化
 
 ### 修复
