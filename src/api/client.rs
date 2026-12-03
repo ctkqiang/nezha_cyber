@@ -491,7 +491,6 @@ mod tests {
     }
 
     #[test]
-    #[test]
     fn opencode_auth_error_is_chinese() {
         let error = api_error(
             401,
