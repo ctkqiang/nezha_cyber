@@ -2,6 +2,19 @@
 
 本文件记录面向用户的变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## 0.6.7 — 最终确认：免费池限流
+
+### 修复
+
+- 再次实测：OpenCode CLI 本身也返回 `429` 与 `retryAfterMs`，证明 0.6.6
+  的「仅客户端」判断错误；已改回「共享免费池限流」。
+- 429 恢复提示保留 `retryAfterMs` 换算；OpenCode 客户端同样受限。
+- 停止继续请求 OpenCode 免费池，避免进一步消耗额度。
+
+### 版本
+
+- 版本号 0.6.7。
+
 ## 0.6.6 — 修正 OpenCode 免费模型的判断
 
 ### 修复

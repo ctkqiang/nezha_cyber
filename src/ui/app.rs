@@ -1775,7 +1775,7 @@ impl App {
                     .map(|preset| {
                         let mut detail = format!("{} · {}", preset.provider.label(), preset.id);
                         if preset.free {
-                            detail.push_str(" · 仅 OpenCode 客户端");
+                            detail.push_str(" · 免费（限流）");
                         }
                         if preset.legacy {
                             detail.push_str(" · 旧版");
@@ -2309,7 +2309,7 @@ impl App {
         self.push_system(text);
         if provider != models::Provider::DeepSeek {
             self.push_system(
-                "当前模型由 OpenCode 提供，没有账户余额接口；其免费通道仅对 OpenCode 客户端开放，第三方直连会被 429 拒绝。",
+                "当前模型由 OpenCode 提供，没有账户余额接口；免费池按 IP 共享，限流时 OpenCode 自身也会返回 429。",
             );
             return;
         }
