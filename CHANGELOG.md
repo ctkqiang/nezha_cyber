@@ -2,6 +2,20 @@
 
 本文件记录面向用户的变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## 0.6.6 — 修正 OpenCode 免费模型的判断
+
+### 修复
+
+- 实测同一分钟 OpenCode CLI 成功、公共 HTTP（含 Bun/curl/完全相同的
+  headers 与 public key）返回 429，因此 0.6.5 的「按 IP 限流、等待恢复」
+  结论是错的；已改回「免费通道仅对 OpenCode 客户端开放」。
+- 移除误导性的恢复时间提示。
+- 模型菜单继续标注「仅 OpenCode 客户端」。
+
+### 版本
+
+- 版本号 0.6.6。
+
 ## 0.6.5 — 显示 OpenCode 免费池恢复时间
 
 ### 修复

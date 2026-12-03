@@ -213,10 +213,11 @@ python3 scripts/render_screenshot.py   # 依赖 rsvg-convert
 | Iceman 免费版 | `iceman-free` |
 | Beam 免费版 | `beam-free` |
 
-OpenCode 的免费模型**不要求注册，也不要求个人 API Key**，但免费池很小且
-按 IP 共享；连续请求会触发 `429` 并返回 `retryAfterMs`（常见为十余小时）。
-nezha 会在错误里显示恢复时间。额度恢复后可继续使用；这不是鉴权配置问题，
-配置 `OPENCODE_API_KEY` 也不会绕过免费池的限流。
+OpenCode 的免费模型**不要求注册，也不要求个人 API Key**，但免费通道
+**只对 OpenCode 客户端开放**。nezha 使用相同的公共 Key `Bearer public`
+仍会收到 `429`；这是 OpenCode 服务端的客户端限制，不是鉴权或额度问题。
+如需在 nezha 内使用，需要额外的本地 OpenCode bridge；否则请使用官方
+DeepSeek 模型。配置 `OPENCODE_API_KEY` 不会改变这一点。
 
 ### 自定义模型
 
