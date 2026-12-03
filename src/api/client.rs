@@ -294,7 +294,13 @@ fn finish(
 fn api_error(status: u16, body: &str, base_url: &str) -> String {
     if base_url.contains("opencode.ai") {
         if status == 429 || body.contains("FreeUsageLimitError") {
-            return "OpenCode 免费模型通道仅对 OpenCode 客户端开放（429）：第三方直连会被拒绝，请改用官方 DeepSeek 模型。"
+            if let Some(ms) = opencode_retry_after(body) {
+                let hours = (ms as f64 / 3_600_000.0).ceil() as u64;
+                return format!(
+                    "OpenCode 免费模型额度已限流（429）：约 {hours} 小时后恢复，期间请改用其他模型。"
+                );
+            }
+            return "OpenCode 免费模型额度已限流（429）：免费池很小且按 IP 共享，请稍后重试或改用其他模型。"
                 .to_string();
         }
         if status == 401 {
@@ -303,6 +309,20 @@ fn api_error(status: u16, body: &str, base_url: &str) -> String {
         }
     }
     format!("API 返回错误 {status}：{}", truncate(body, 400))
+}
+
+/// 从 OpenCode 错误体里读取 `retryAfterMs`。
+fn opencode_retry_after(body: &str) -> Option<u64> {
+    let value: serde_json::Value = serde_json::from_str(body).ok()?;
+    value
+        .get("retryAfterMs")
+        .and_then(serde_json::Value::as_u64)
+        .or_else(|| {
+            value
+                .get("error")
+                .and_then(|error| error.get("retryAfterMs"))
+                .and_then(serde_json::Value::as_u64)
+        })
 }
 
 fn truncate(text: &str, max: usize) -> String {
@@ -485,9 +505,19 @@ mod tests {
             r#"{"type":"error","error":{"type":"FreeUsageLimitError","message":"Free usage limit reached."}}"#,
             "https://opencode.ai/inference/openai/v1",
         );
-        assert!(error.contains("仅对 OpenCode 客户端开放"));
+        assert!(error.contains("额度已限流"));
         assert!(!error.contains("OpenCode Go"));
         assert!(!error.contains("subscribe"));
+    }
+
+    #[test]
+    fn opencode_rate_limit_reports_retry_window() {
+        let error = api_error(
+            429,
+            r#"{"_tag":"ProviderRequestError","reason":"rate_limit","status":429,"retryAfterMs":42919000}"#,
+            "https://opencode.ai/inference/openai/v1",
+        );
+        assert!(error.contains("约 12 小时后恢复"), "{error}");
     }
 
     #[test]

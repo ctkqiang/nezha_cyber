@@ -1,6 +1,6 @@
 [package]
 name = "nezha_cyber"
-version = "0.6.4"
+version = "0.6.5"
 edition = "2021"
 rust-version = "1.88"
 description = "哪吒网络安全 —— DeepSeek 驱动的进攻性安全 harness（Claude Code 风格）"

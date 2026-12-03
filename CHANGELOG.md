@@ -2,6 +2,18 @@
 
 本文件记录面向用户的变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## 0.6.5 — 显示 OpenCode 免费池恢复时间
+
+### 修复
+
+- OpenCode `429` 会解析 `retryAfterMs`，显示「约 N 小时后恢复」，不再笼统提示稍后重试。
+- 修正 0.6.4 的错误说明：免费池是按 IP 共享限流，不是仅限 OpenCode 客户端。
+- 模型菜单标注「免费（限流）」；`/usage` 与 `/doctor` 同步说明。
+
+### 版本
+
+- 版本号 0.6.5。
+
 ## 0.6.4 — 说明 OpenCode 免费通道限制
 
 ### 修复
